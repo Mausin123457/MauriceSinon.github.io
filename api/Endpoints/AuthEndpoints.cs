@@ -48,7 +48,8 @@ public static class AuthEndpoints
             LoginRequest request,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            HttpContext httpContext) =>
+            HttpContext httpContext,
+            IHostEnvironment environment) =>
         {
             var user = await userManager.FindByNameAsync(request.Username);
             if (user is null)
@@ -64,7 +65,8 @@ public static class AuthEndpoints
             await signInManager.SignInAsync(user, isPersistent: false);
             CsrfMiddleware.SetTokenCookie(
                 httpContext.Response,
-                CsrfMiddleware.CreateToken());
+                CsrfMiddleware.CreateToken(),
+                environment.IsProduction());
             return Results.Ok(new { username = user.UserName });
         })
         .AllowAnonymous()
