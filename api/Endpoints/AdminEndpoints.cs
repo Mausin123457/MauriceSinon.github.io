@@ -15,7 +15,8 @@ public static class AdminEndpoints
         group.MapPost("/login", async (
             LoginRequest request,
             AdminAuthenticationService authentication,
-            HttpContext httpContext) =>
+            HttpContext httpContext,
+            IHostEnvironment environment) =>
         {
             if (!authentication.VerifyPassword(request.Username, request.Password))
                 return Results.Unauthorized();
@@ -24,7 +25,10 @@ public static class AdminEndpoints
                 "Cookies",
                 authentication.CreatePrincipal(),
                 new AuthenticationProperties { IsPersistent = false });
-            CsrfMiddleware.SetTokenCookie(httpContext.Response, CsrfMiddleware.CreateToken());
+            CsrfMiddleware.SetTokenCookie(
+                httpContext.Response,
+                CsrfMiddleware.CreateToken(),
+                environment.IsProduction());
             return Results.Ok(new { username = authentication.Username });
         })
         .AllowAnonymous()
@@ -44,13 +48,16 @@ public static class AdminEndpoints
             .RequireAuthorization()
             .WithName("AdminSession");
 
-        group.MapGet("/csrf", (HttpContext httpContext) =>
+        group.MapGet("/csrf", (HttpContext httpContext, IHostEnvironment environment) =>
         {
             var token = httpContext.Request.Cookies[CsrfMiddleware.CookieName];
             if (string.IsNullOrWhiteSpace(token))
             {
                 token = CsrfMiddleware.CreateToken();
-                CsrfMiddleware.SetTokenCookie(httpContext.Response, token);
+                CsrfMiddleware.SetTokenCookie(
+                    httpContext.Response,
+                    token,
+                    environment.IsProduction());
             }
 
             return Results.Ok(new { token });

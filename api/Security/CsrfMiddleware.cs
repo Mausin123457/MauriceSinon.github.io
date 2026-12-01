@@ -42,12 +42,12 @@ public sealed class CsrfMiddleware(RequestDelegate next)
             .Replace('/', '_')
             .TrimEnd('=');
 
-    public static void SetTokenCookie(HttpResponse response, string token) =>
+    public static void SetTokenCookie(HttpResponse response, string token, bool secure) =>
         response.Cookies.Append(CookieName, token, new CookieOptions
         {
             HttpOnly = false,
             SameSite = SameSiteMode.Strict,
-            Secure = false,
+            Secure = secure,
             Path = "/"
         });
 }

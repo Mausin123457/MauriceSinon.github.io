@@ -36,6 +36,70 @@ Voor de productie-build:
 npm run build
 ```
 
+## Lokaal uitvoeren met Docker Compose
+
+Vereisten: Docker Desktop met Docker Compose. Maak een lokaal configuratiebestand
+aan en vul de voorbeeldwachtwoorden aan:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Start daarna vanuit de repository-root de frontend, API en SQL Server samen:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Open de React-website op <http://localhost:8080>. De frontend-container serveert
+de productiebuild en stuurt `/api` door naar de API-container. De API is voor
+directe lokale controle ook bereikbaar op <http://localhost:8081>.
+
+Controleer bijvoorbeeld de openbare projectenlijst en een rechtstreekse React-
+detailroute:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/projects
+Invoke-WebRequest http://localhost:8080/projects/1
+```
+
+De SQL Server-data staat in het benoemde volume
+`mauricesinongithubio_portfolio_database`. `docker compose down` verwijdert de
+containers maar behoudt dit volume; start daarna opnieuw met
+`docker compose up -d` om gegevensbehoud te controleren. Gebruik
+`docker compose down -v` alleen als je de lokale database en alle testgegevens
+bewust wilt verwijderen. Stop de services met `docker compose down`.
+
+## GitHub Actions en Azure-deployment
+
+`.github/workflows/deploy.yml` start automatisch op pushes naar `main` en kan
+ook handmatig via **Actions → Test, publish, and deploy → Run workflow** worden
+gestart. De `checks`-job voert eerst de backendtests en React-build uit. Alleen
+na succes publiceert de volgende job de twee images naar Azure Container
+Registry en werkt de bestaande Azure Container Apps bij.
+
+Configureer in GitHub **Settings → Secrets and variables → Actions** deze
+repository- of `production`-environment variables:
+
+- `ACR_NAME`: naam van het Azure Container Registry.
+- `ACR_LOGIN_SERVER`: registry-host, bijvoorbeeld `mijnregistry.azurecr.io`.
+- `AZURE_RESOURCE_GROUP`: resourcegroep van de Container Apps.
+- `AZURE_API_CONTAINER_APP`: naam van de bestaande API Container App.
+- `AZURE_API_HOSTNAME`: alleen de API-app-hostnaam, zonder `https://` of pad.
+- `AZURE_FRONTEND_CONTAINER_APP`: naam van de bestaande frontend Container App.
+- `AZURE_API_UPSTREAM`: HTTPS-FQDN van de API Container App, zonder routepad.
+
+Voeg daarnaast de secret `AZURE_CREDENTIALS` toe met de JSON-credentials van
+een Azure service principal die images naar ACR mag pushen en de Container Apps
+mag bijwerken. De workflow maakt geen Azure-infrastructuur of database aan:
+configureer eerst de Container Apps, de databaseverbinding/secrets en de
+registry-pullrechten. Stel de databaseverbinding in als Container App secret
+en verwijs `ConnectionStrings__Portfolio` naar die secret. De frontend gebruikt
+één origin en Nginx stuurt `/api` server-side door naar `AZURE_API_UPSTREAM`.
+De workflow zet de API op `Production`; authenticatie- en CSRF-cookies krijgen
+daar `Secure`, terwijl lokale HTTP-ontwikkeling dat niet vereist.
+
 ## Backend starten
 
 Vereisten:
