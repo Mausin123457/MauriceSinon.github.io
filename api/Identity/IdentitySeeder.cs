@@ -19,7 +19,10 @@ public static class IdentitySeeder
             ThrowIfFailed(result, $"role '{role}'");
         }
 
-        if (!environment.IsDevelopment())
+        var bootstrapEnabled =
+        configuration.GetValue<bool>("Identity:Bootstrap:Enabled");
+
+        if (!environment.IsDevelopment() && !bootstrapEnabled)
             return;
 
         await SeedLocalUserAsync(

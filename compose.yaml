@@ -23,7 +23,7 @@ services:
       context: .
       dockerfile: api/Dockerfile
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: PRODUCTION
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       ConnectionStrings__Portfolio: "Server=database,1433;Database=MauriceSinonPortfolio;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
       AllowedHosts: api
@@ -33,6 +33,7 @@ services:
       Identity__Admin__Password: ${IDENTITY_ADMIN_PASSWORD}
       Identity__Editor__Username: ${IDENTITY_EDITOR_USERNAME}
       Identity__Editor__Password: ${IDENTITY_EDITOR_PASSWORD}
+      Identity__Bootstrap__Enabled: ${IDENTITY_BOOTSTRAP_ENABLED:-false}
     depends_on:
       database:
         condition: service_healthy
