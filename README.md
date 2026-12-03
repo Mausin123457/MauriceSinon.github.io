@@ -316,3 +316,5 @@ input-DTO, voert de service de use case uit en slaat EF Core het project op in
 SQL Server. Twee microservices zouden voor deze beperkte schaal extra deployment- en
 communicatiecomplexiteit toevoegen. Deze keuze sluit aan bij de Microsoft Learn
 bron [Create a Minimal API with ASP.NETCore](https://learn.microsoft.com/aspnet/core/tutorials/min-web-api).
+
+Docker testen ;)
