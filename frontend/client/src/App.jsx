@@ -52,8 +52,8 @@ function App() {
       <main className="page-content" id="main-content">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <p>WPFW portfolio</p>
+      <footer className="site-footer" >
+        <p>WPFW portfolio - Deze is nu aangepast en gaan we pushen!</p>
       </footer>
     </div>
   )
